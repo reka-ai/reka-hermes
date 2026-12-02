@@ -45,34 +45,30 @@ Hermes reads `REKA_API_KEY` and sends requests to `https://api.reka.ai/v1`.
 hermes chat --provider reka -m qwen3.8-27b
 ```
 
-The picker offers five models that support tool calling, have at least the 64K
-tokens of context Hermes needs for an agent turn, and passed a live chat check
-through Hermes:
+The picker lists the Reka models your key can use that can run an agent turn:
+tool calling and at least the 64K tokens of context Hermes needs. The list and
+each model's context window, image input and reasoning levels come from Reka's
+model listing, so new models such as Amazon Ergo (`ergo`) appear without a
+plugin update; `hermes model --refresh` re-reads it. Your Reka account decides
+which models you can call.
 
-| Model | Context window | Image input |
-|---|---:|---|
-| `qwen3.8-27b` (default) | 262,144 | Yes |
-| `glm5.3-flash` | 1,048,576 | Yes |
-| `deepseek41-flash` | 1,048,576 | Yes |
-| `deepseek4-flash` | 262,144 | No |
-| `qwen3.6-27b` | 262,144 | No |
-
-Qwen 3.8 27B is the default and also runs Hermes's background tasks. Your Reka
-account decides which models you can call, so a model in the picker is not a
-guarantee of access. The plugin doesn't update itself: run
-`hermes plugins update reka-provider` every few weeks to get new models and
-fixes, then `hermes model --refresh` to clear cached model IDs.
+Qwen 3.8 27B is the default, runs Hermes's background tasks and describes
+images for text-only models. Run `hermes plugins update reka-provider` every few
+weeks for fixes.
 
 The plugin sends Reka's top-level `reasoning_effort`: unset stays omitted,
-off sends `none`, and Hermes's `ultra` maps to `max`. Which levels a model
-accepts varies by model. Images you attach follow each model's declared
-capability. Images inside tool results use Hermes's text fallback.
+off sends `none`, and Hermes's `ultra` maps to `max`. A model whose listing
+declares no levels, such as Ergo, gets none. Images inside tool results use
+Hermes's text fallback.
 
 ## Scope
 
 Prompts, tool definitions and results, supported user images, and model-list
-requests go to the configured Reka endpoint through Hermes. Credentials and
-configuration stay managed by Hermes. The plugin registers one provider; it adds
-no tools, background services, telemetry, credential files, or update mechanism.
+requests go to the configured Reka endpoint; the plugin sends the model-list
+request itself, with the key Hermes passes it. It keeps the last model list in
+Hermes's plugin data folder (`plugin-data/reka-provider/models.json`: model IDs
+and capabilities, never your key). Credentials and configuration stay managed by
+Hermes. The plugin registers one provider; it adds no tools, background
+services, telemetry, credential files, or update mechanism.
 
 MIT license; the license text is included in the installed directory.

@@ -3,6 +3,29 @@
 Each release is a tagged commit on `main`. Update an installed plugin with
 `hermes plugins update reka-provider`, then run `hermes model --refresh`.
 
+## 1.1.0 (2026-12-02)
+
+- The model list comes from Reka's model listing (`/v1/models`) for your key
+  instead of a fixed list. The picker offers every listed model that can run a
+  Hermes agent turn: not marked unready, text output, tool calling, and at least
+  64K tokens of context. On 2 December 2026 that added Amazon Ergo (`ergo`),
+  Kimi K3.1 Pro (`kimi-k3.1-pro`), GLM 5.3 (`glm5.3`) and DeepSeek V4.1 Flash 1017
+  (`deepseek41-flash-20261017`), and dropped `deepseek4-flash`, which Reka no
+  longer serves (HTTP 404).
+- Context window, tool support, reasoning support, image input and reasoning
+  levels come from the same listing. The last good listing is kept in
+  `plugin-data/reka-provider/models.json` in Hermes's home (model IDs and
+  capabilities only, never a key) and read at start, so a new session knows
+  whether a model takes images before it sends one. It refreshes whenever Hermes
+  lists models and at the first session start after it is a day old.
+- A model whose listing declares no reasoning levels (Ergo) gets no
+  `reasoning_effort` and no level picker; Ergo always thinks briefly.
+- Hermes has the first listed model that accepts images (Qwen 3.8 27B) describe
+  attached images for text-only models such as Ergo.
+- The plugin now sends one request itself: `GET {endpoint}/models` with the key
+  Hermes passes it, when Hermes lists models, meets a model it has not seen, or
+  starts a session with a saved list over a day old.
+
 ## 1.0.4 (2026-11-18)
 
 - Models follow Reka's retirements, so the picker offers five models:

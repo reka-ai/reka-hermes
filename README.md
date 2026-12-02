@@ -44,37 +44,54 @@ catalog copy with `hermes plugins install reka-provider --force --enable`.
 
 ## Models
 
-The picker offers five models that support tool calling and have at least the
-64K tokens of context Hermes needs for an agent turn:
+The picker lists the Reka models your key can use that can run a Hermes agent
+turn: they support tool calling and have at least the 64K tokens of context
+Hermes needs. The list comes from Reka's model listing, so when Reka adds a
+model, such as Amazon Ergo (`ergo`) on 2 December 2026, it appears without a
+plugin update, and a model Reka stops serving drops out. On 2 December 2026 the
+list was:
 
 | Model | Context window | Image input |
 |---|---:|---|
 | `qwen3.8-27b` (default) | 262,144 | Yes |
 | `glm5.3-flash` | 1,048,576 | Yes |
 | `deepseek41-flash` | 1,048,576 | Yes |
-| `deepseek4-flash` | 262,144 | No |
 | `qwen3.6-27b` | 262,144 | No |
+| `deepseek41-flash-20261017` | 1,048,576 | Yes |
+| `glm5.3` | 1,048,576 | No |
+| `ergo` (Amazon Ergo) | 1,048,576 | No |
+| `kimi-k3.1-pro` | 1,048,576 | Yes |
 
 Your Reka account decides which models you can call. Prices are listed on
 [developer.reka.ai](https://developer.reka.ai).
 
 ## What the plugin does
 
-- Declares each model's context window, tool support, reasoning support and
-  image input, so Hermes does not have to guess them.
+- Lists Reka's agent-capable models from Reka's own model listing, with each
+  model's context window, tool support, reasoning support, image input and
+  reasoning levels, so Hermes does not have to guess them.
+- Keeps the last list in Hermes's plugin data folder
+  (`plugin-data/reka-provider/models.json`: model IDs and capabilities, never
+  your key), so a new session knows each model before it sends anything. The
+  list refreshes whenever Hermes lists models and at the first session start
+  after it is a day old. Before the first list, four bundled models stand in.
 - Sends Hermes's reasoning setting as Reka's `reasoning_effort` field. With no
-  setting, nothing is sent and the model's own default applies.
-- Lists only the models above, even when your account's catalog contains more.
+  setting, nothing is sent and the model's own default applies. A model whose
+  listing declares no reasoning levels, such as Ergo, gets none sent or offered.
+- Has Qwen 3.8 27B, the first listed model that accepts images, describe
+  attached images for text-only models such as Ergo.
 
 It registers one provider and nothing else: no tools, background services,
-telemetry or update mechanism. Hermes manages your key; the plugin never reads
-credential files. The installed code is the [`reka-provider`](reka-provider)
-folder.
+telemetry or update mechanism. The model-list request is the one request it
+sends itself, to the configured Reka endpoint with the key Hermes passes it.
+Hermes manages your key; the plugin never reads credential files. The installed
+code is the [`reka-provider`](reka-provider) folder.
 
 ## Updating
 
-The plugin doesn't update itself. New Reka models and fixes arrive in plugin
-updates, so update every few weeks:
+New Reka models reach the picker on their own; run `hermes model --refresh` to
+see one right away. Fixes still arrive in plugin updates, so update every few
+weeks:
 
 ```sh
 hermes plugins update reka-provider
